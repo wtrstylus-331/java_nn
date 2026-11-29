@@ -2,11 +2,14 @@ package org.sdws.nn;
 
 import org.sdws.mathematics.Sigmoid;
 import org.sdws.mathematics.Softmax;
+import org.sdws.nn.optimizer.Optimizer;
+import org.sdws.nn.optimizer.SGD;
 import org.sdws.util.LossAlgorithm;
 import org.sdws.mathematics.NArray;
 
 import java.util.Arrays;
 import java.util.Objects;
+import java.util.Random;
 
 public class NeuralNetwork {
     private NetworkLayer[] layers;
@@ -18,45 +21,40 @@ public class NeuralNetwork {
     private float loss;
     private float learningRate;
 
+    private Optimizer optimizer;
+
     public NeuralNetwork(NetworkLayer... layers) {
-        this.layers = new NetworkLayer[layers.length];
-        this.learningRate = 0.0001f;
+        this.learningRate = 0.001f;
         this.loss = Float.NaN;
         this.lossAlgorithm = LossAlgorithm.CCELoss;
         this.output = null;
+        this.optimizer = new SGD();
 
-        if (layers.length == 1) {
-            this.layers[0] = layers[0];
-        } else if (layers.length == 2) {
-            this.layers[0] = layers[0];
-            this.layers[1] = layers[1];
-
-            this.layers[0].nextLayer = this.layers[1];
-            this.layers[1].prevLayer = this.layers[0];
-        } else {
-            for (int i = 0; i < layers.length; i++) {
-                NetworkLayer layer = layers[i];
-
-                if (i == 0) {
-                    layer.nextLayer = layers[i + 1];
-                } else if (i == layers.length - 1) {
-                    layer.prevLayer = layers[i - 1];
-                } else {
-                    layer.prevLayer = layers[i - 1];
-                    layer.nextLayer = layers[i + 1];
-                }
-
-                this.layers[i] = layer;
-            }
-        }
+        this.linkLayers(layers);
     }
 
     public NeuralNetwork(float learningRate, LossAlgorithm lossAlg, NetworkLayer... layers) {
-        this.layers = new NetworkLayer[layers.length];
         this.learningRate = learningRate;
         this.loss = Float.NaN;
         this.lossAlgorithm = lossAlg;
         this.output = null;
+        this.optimizer = new SGD();
+
+        this.linkLayers(layers);
+    }
+
+    public NeuralNetwork(float learningRate, Optimizer optimizer, LossAlgorithm lossAlg, NetworkLayer... layers) {
+        this.learningRate = learningRate;
+        this.loss = Float.NaN;
+        this.lossAlgorithm = lossAlg;
+        this.output = null;
+        this.optimizer = optimizer;
+
+        this.linkLayers(layers);
+    }
+
+    private void linkLayers(NetworkLayer[] layers) {
+        this.layers = new NetworkLayer[layers.length];
 
         if (layers.length == 1) {
             this.layers[0] = layers[0];
@@ -149,28 +147,64 @@ public class NeuralNetwork {
         this.lossAlgorithm = null;
     }
 
+    public void train(NArray dataSet, NArray desiredOutput, int epochs, int batchSize) {
+        if (epochs <= 0 || batchSize <= 0 || dataSet == null || desiredOutput == null) return;
+
+        for (int i = 0; i < epochs; i++) {
+            if (batchSize == 1) {
+                for (int j = 0; j < desiredOutput.getMatrixArray().length; j++) {
+                    NArray vec = NArray.FromElements(dataSet.getMatrixArray()[j]);
+                    NArray desiredVec = NArray.FromElements(desiredOutput.getMatrixArray()[j]);
+
+                    this.input(vec);
+                    this.forwardPass();
+                    this.calculateLoss(desiredVec);
+                    this.backwardPass(desiredVec);
+                    this.optimizer.optimize(this);
+                }
+            } else if (batchSize == dataSet.getMatrixArray().length) {
+                this.input(dataSet);
+                this.forwardPass();
+                this.calculateLoss(desiredOutput);
+                this.backwardPass(desiredOutput);
+                this.optimizer.optimize(this);
+            } else {
+                Util.shuffleBatch(dataSet, desiredOutput);
+
+                for (int j = 0; j < dataSet.getMatrixArray().length; j += batchSize) {
+                    int end = Math.min(j + batchSize, dataSet.getMatrixArray().length);
+
+                    float[][] batchInputs = dataSet.getRows(j, end);
+                    float[][] batchOutArray = desiredOutput.getRows(j, end);
+                    NArray batchOutputs = NArray.FromNested(batchOutArray);
+
+                    input(batchInputs);
+                    forwardPass();
+                    calculateLoss(batchOutputs);
+                    backwardPass(batchOutputs);
+                    optimizer.optimize(this);
+                }
+            }
+            System.out.println("epoch: " + i + ", loss: " + this.loss);
+        }
+    }
+
     public void forwardPass() {
         if (this.input == null) return;
 
-        if (this.input.dimension == 2) {    // batch of vectors (matrix) as input
-            NArray prevOutput = this.input;
+        NArray previous = this.input;
 
-            for (NetworkLayer layer : this.layers) {
-                layer.forwardPassBatch(prevOutput);
-                prevOutput = layer.postActivationOutput;
+        for (NetworkLayer layer : this.layers) {
+            if (previous.dimension == 1) {      // vectors
+                layer.forwardPass(previous);
+            } else {                            // matrices (batches of vectors)
+                layer.forwardPassBatch(previous);
             }
 
-            this.output = prevOutput;
-        } else {    // single vector input
-            NArray prevOutput = this.input;
-
-            for (NetworkLayer layer : this.layers) {
-                layer.forwardPass(prevOutput);
-                prevOutput = layer.postActivationOutput;
-            }
-
-            this.output = prevOutput;
+            previous = layer.postActivationOutput;
         }
+
+        this.output = previous;
     }
 
     public void backwardPass(NArray desiredOutput) {
@@ -182,14 +216,12 @@ public class NeuralNetwork {
             case CCELoss: {
                 if (this.layers[this.layers.length - 1].activation instanceof Softmax) {
                     this.backpropCCESoftmax(desiredOutput);
-                    this.updateParams();
                 }
                 break;
             }
             case MSELoss: {
                 if (!(this.layers[this.layers.length - 1].activation instanceof Softmax)) {
                     this.backpropMSE(desiredOutput);
-                    this.updateParams();
                 } else {
                     throw new UnsupportedOperationException("The configuration of the loss algorithm and neural network provided for backpropagation has not been implemented.");
                 }
@@ -441,27 +473,27 @@ public class NeuralNetwork {
         }
     }
     
-    private void updateParams() {
-        for (int i = 0; i < this.layers.length; i++) {
-            int neurons = this.layers[i].neurons;
-
-            for (int j = 0; j < neurons; j++) {
-                int weightsLen = this.layers[i].weights.getMatrixArray()[j].length;
-
-                for (int k = 0; k < weightsLen; k++) {
-                    float currWeight = this.layers[i].weights.get(j, k);
-                    float weightGrad = this.layers[i].weightGrads.get(j, k);
-                    // grad descent
-                    this.layers[i].weights.set(j, k, currWeight - (this.learningRate * weightGrad));
-                }
-
-                float currBias = this.layers[i].biases.get(j);
-                float biasGrad = this.layers[i].biasGrads.get(j);
-                // grad descent
-                this.layers[i].biases.set(j, currBias - (this.learningRate * biasGrad));
-            }
-        }
-    }
+//    private void updateParams() {
+//        for (int i = 0; i < this.layers.length; i++) {
+//            int neurons = this.layers[i].neurons;
+//
+//            for (int j = 0; j < neurons; j++) {
+//                int weightsLen = this.layers[i].weights.getMatrixArray()[j].length;
+//
+//                for (int k = 0; k < weightsLen; k++) {
+//                    float currWeight = this.layers[i].weights.get(j, k);
+//                    float weightGrad = this.layers[i].weightGrads.get(j, k);
+//                    // grad descent
+//                    this.layers[i].weights.set(j, k, currWeight - (this.learningRate * weightGrad));
+//                }
+//
+//                float currBias = this.layers[i].biases.get(j);
+//                float biasGrad = this.layers[i].biasGrads.get(j);
+//                // grad descent
+//                this.layers[i].biases.set(j, currBias - (this.learningRate * biasGrad));
+//            }
+//        }
+//    }
 
     /**
      * Calculate the loss of the neural network based on vector outputs from single inputs, or
@@ -767,6 +799,24 @@ public class NeuralNetwork {
     }
 
     private static class Util {
+        public static void shuffleBatch(NArray inputs, NArray outputs) {
+            float[][] inputArray = inputs.getMatrixArray();
+            float[][] outputArray = outputs.getMatrixArray();
+            Random r = new Random();
+
+            for (int i = inputArray.length - 1; i > 0; i--) {
+                int index = r.nextInt(i + 1);
+
+                float[] tempInput = inputArray[index];
+                inputArray[index] = inputArray[i];
+                inputArray[i] = tempInput;
+
+                float[] tempOutput = outputArray[index];
+                outputArray[index] = outputArray[i];
+                outputArray[i] = tempOutput;
+            }
+        }
+
         private static Float clip(float value) {
             if (value < 1e-7f) {
                 return 1e-7f;
