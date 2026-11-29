@@ -93,6 +93,30 @@ public class NetworkLayer {
         this.weights = weights;
     }
 
+    public void setWeight(int neuronRow, int weightColumn, float value) {
+        this.weights.set(neuronRow, weightColumn, value);
+    }
+
+    public NArray getBiases() {
+        return this.biases;
+    }
+
+    public void setBiases(NArray weights) {
+        this.weights = weights;
+    }
+
+    public void setBias(int neuron, float value) {
+        this.biases.set(neuron, value);
+    }
+
+    public NArray getWeightGrads() {
+        return this.weightGrads;
+    }
+
+    public NArray getBiasGrads() {
+        return this.biasGrads;
+    }
+
     /**
      * Calculate the output(s) of this layer via matrix/vector computation
      * between neuron weights and biases, finally applying the output into
