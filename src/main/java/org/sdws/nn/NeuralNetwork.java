@@ -827,7 +827,7 @@ public class NeuralNetwork {
                 throw new IllegalArgumentException("Desired output matrix must not be empty for MSE loss. (batch output)");
             }
 
-            if (!Objects.equals(((NArray)this.output).shape, desiredOutput.shape)) {
+            if (!(Objects.equals(((NArray)this.output).shape[0], desiredOutput.shape[0]) && Objects.equals(((NArray)this.output).shape[1], desiredOutput.shape[1]))) {
                 throw new IllegalArgumentException("Desired output matrix must match the length of neural network output for MSE loss. (batch output)");
             }
         }
