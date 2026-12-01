@@ -256,6 +256,8 @@ public class NeuralNetwork {
             } else if (this.optimizer instanceof Adam) {
                 current.initVelocities();
                 current.init2ndVelocities();
+            } else {
+                current.init2ndVelocities();
             }
 
             for (int b = 0; b < batchSize; b++) {
@@ -331,6 +333,8 @@ public class NeuralNetwork {
             } else if (this.optimizer instanceof Adam) {
                 current.initVelocities();
                 current.init2ndVelocities();
+            } else {
+                current.init2ndVelocities();
             }
 
             NArray previous = (i == 0) ? this.input : current.prevLayer.postActivationOutput;
@@ -373,6 +377,8 @@ public class NeuralNetwork {
                 current.initVelocities();
             } else if (this.optimizer instanceof Adam) {
                 current.initVelocities();
+                current.init2ndVelocities();
+            } else {
                 current.init2ndVelocities();
             }
 
@@ -448,6 +454,8 @@ public class NeuralNetwork {
                 current.initVelocities();
             } else if (this.optimizer instanceof Adam) {
                 current.initVelocities();
+                current.init2ndVelocities();
+            } else {
                 current.init2ndVelocities();
             }
 
