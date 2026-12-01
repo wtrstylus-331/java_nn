@@ -2,6 +2,7 @@ package org.sdws.nn;
 
 import org.sdws.mathematics.Sigmoid;
 import org.sdws.mathematics.Softmax;
+import org.sdws.nn.optimizer.Adam;
 import org.sdws.nn.optimizer.Optimizer;
 import org.sdws.nn.optimizer.SGD;
 import org.sdws.util.LossAlgorithm;
@@ -250,6 +251,13 @@ public class NeuralNetwork {
 
             current.neuronDeltas = NArray.CreateZeros(batchSize, neurons);
 
+            if (this.optimizer instanceof SGD s && !(Float.isNaN(s.getMomentum()))) {
+                current.initVelocities();
+            } else if (this.optimizer instanceof Adam) {
+                current.initVelocities();
+                current.init2ndVelocities();
+            }
+
             for (int b = 0; b < batchSize; b++) {
                 if (i == this.layers.length - 1) {  // output layer
                     for (int j = 0; j < neurons; j++) {
@@ -318,6 +326,13 @@ public class NeuralNetwork {
 
             current.neuronDeltas = NArray.CreateZeros(neurons);
 
+            if (this.optimizer instanceof SGD s && !(Float.isNaN(s.getMomentum()))) {
+                current.initVelocities();
+            } else if (this.optimizer instanceof Adam) {
+                current.initVelocities();
+                current.init2ndVelocities();
+            }
+
             NArray previous = (i == 0) ? this.input : current.prevLayer.postActivationOutput;
 
             if (i == this.layers.length - 1) {  // output layer
@@ -353,6 +368,13 @@ public class NeuralNetwork {
             int neurons = current.getNeurons();
 
             current.neuronDeltas = NArray.CreateZeros(batchSize, neurons);
+
+            if (this.optimizer instanceof SGD s && !(Float.isNaN(s.getMomentum()))) {
+                current.initVelocities();
+            } else if (this.optimizer instanceof Adam) {
+                current.initVelocities();
+                current.init2ndVelocities();
+            }
 
             for (int b = 0; b < batchSize; b++) {
                 if (i == this.layers.length - 1) {  // output layer
@@ -421,6 +443,13 @@ public class NeuralNetwork {
             int neurons = current.getNeurons();
 
             current.neuronDeltas = NArray.CreateZeros(neurons);
+
+            if (this.optimizer instanceof SGD s && !(Float.isNaN(s.getMomentum()))) {
+                current.initVelocities();
+            } else if (this.optimizer instanceof Adam) {
+                current.initVelocities();
+                current.init2ndVelocities();
+            }
 
             NArray previous = (i == 0) ? this.input : current.prevLayer.postActivationOutput;
 
