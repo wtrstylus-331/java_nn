@@ -3,7 +3,7 @@ package org.sdws;
 import org.sdws.mathematics.*;
 import org.sdws.nn.NetworkLayer;
 import org.sdws.nn.NeuralNetwork;
-import org.sdws.nn.optimizer.SGD;
+import org.sdws.nn.optimizer.*;
 import org.sdws.util.LossAlgorithm;
 import org.sdws.visualizer.NeuralVisualizer;
 
@@ -13,8 +13,8 @@ public class Main {
         NetworkLayer second = new NetworkLayer(6,4, new ReLU());
         NetworkLayer softmax = new NetworkLayer(4, 4, new Softmax());
         NeuralNetwork network = new NeuralNetwork(
-                0.001f,
-                new SGD(),
+                0.01f,
+                new Adam(),
                 LossAlgorithm.CCELoss,
                 first, second, softmax
         );
@@ -33,6 +33,7 @@ public class Main {
 
         NeuralNetwork network2 = new NeuralNetwork(
                 0.001f,
+                new SGD(0.9f),
                 LossAlgorithm.CCELoss,
                 first2, second2, softmax2
         );
