@@ -509,28 +509,6 @@ public class NeuralNetwork {
             }
         }
     }
-    
-//    private void updateParams() {
-//        for (int i = 0; i < this.layers.length; i++) {
-//            int neurons = this.layers[i].neurons;
-//
-//            for (int j = 0; j < neurons; j++) {
-//                int weightsLen = this.layers[i].weights.getMatrixArray()[j].length;
-//
-//                for (int k = 0; k < weightsLen; k++) {
-//                    float currWeight = this.layers[i].weights.get(j, k);
-//                    float weightGrad = this.layers[i].weightGrads.get(j, k);
-//                    // grad descent
-//                    this.layers[i].weights.set(j, k, currWeight - (this.learningRate * weightGrad));
-//                }
-//
-//                float currBias = this.layers[i].biases.get(j);
-//                float biasGrad = this.layers[i].biasGrads.get(j);
-//                // grad descent
-//                this.layers[i].biases.set(j, currBias - (this.learningRate * biasGrad));
-//            }
-//        }
-//    }
 
     /**
      * Calculate the loss of the neural network based on vector outputs from single inputs, or
