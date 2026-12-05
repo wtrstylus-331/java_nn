@@ -14,7 +14,7 @@ public class Main {
         NetworkLayer softmax = new NetworkLayer(4, 4, new Softmax());
         NeuralNetwork network = new NeuralNetwork(
                 0.01f,
-                new Adam(),
+                new AdamW(),
                 LossAlgorithm.CCELoss,
                 first, second, softmax
         );

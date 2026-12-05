@@ -3,6 +3,7 @@ package org.sdws.nn;
 import org.sdws.mathematics.Sigmoid;
 import org.sdws.mathematics.Softmax;
 import org.sdws.nn.optimizer.Adam;
+import org.sdws.nn.optimizer.AdamW;
 import org.sdws.nn.optimizer.Optimizer;
 import org.sdws.nn.optimizer.SGD;
 import org.sdws.util.LossAlgorithm;
@@ -253,7 +254,7 @@ public class NeuralNetwork {
 
             if (this.optimizer instanceof SGD s && !(Float.isNaN(s.getMomentum()))) {
                 current.initVelocities();
-            } else if (this.optimizer instanceof Adam) {
+            } else if (this.optimizer instanceof Adam || this.optimizer instanceof AdamW) {
                 current.initVelocities();
                 current.init2ndVelocities();
             } else {
@@ -330,7 +331,7 @@ public class NeuralNetwork {
 
             if (this.optimizer instanceof SGD s && !(Float.isNaN(s.getMomentum()))) {
                 current.initVelocities();
-            } else if (this.optimizer instanceof Adam) {
+            } else if (this.optimizer instanceof Adam || this.optimizer instanceof AdamW) {
                 current.initVelocities();
                 current.init2ndVelocities();
             } else {
@@ -375,7 +376,7 @@ public class NeuralNetwork {
 
             if (this.optimizer instanceof SGD s && !(Float.isNaN(s.getMomentum()))) {
                 current.initVelocities();
-            } else if (this.optimizer instanceof Adam) {
+            } else if (this.optimizer instanceof Adam || this.optimizer instanceof AdamW) {
                 current.initVelocities();
                 current.init2ndVelocities();
             } else {
@@ -452,7 +453,7 @@ public class NeuralNetwork {
 
             if (this.optimizer instanceof SGD s && !(Float.isNaN(s.getMomentum()))) {
                 current.initVelocities();
-            } else if (this.optimizer instanceof Adam) {
+            } else if (this.optimizer instanceof Adam || this.optimizer instanceof AdamW) {
                 current.initVelocities();
                 current.init2ndVelocities();
             } else {
