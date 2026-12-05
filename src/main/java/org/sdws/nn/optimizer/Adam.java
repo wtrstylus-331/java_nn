@@ -5,12 +5,13 @@ import org.sdws.nn.NeuralNetwork;
 
 public class Adam implements Optimizer {
     private int timeStep;
-    private float B1, B2;
+    private float B1, B2, weightDecay;
     private static final float E = 10e-8f;
 
     public Adam() {
         this.B1 = 0.9f;
         this.B2 = 0.999f;
+        this.weightDecay = 0f;
         this.timeStep = 0;
     }
 
@@ -21,6 +22,25 @@ public class Adam implements Optimizer {
 
         this.B1 = B1;
         this.B2 = B2;
+        this.weightDecay = 0f;
+        this.timeStep = 0;
+    }
+
+    public Adam(float B1, float B2, float weightDecay) {
+        if (B1 < 0 || B1 >= 1 ||  B2 < 0 || B2 >= 1) {
+            throw new IllegalArgumentException("B1 and B2 must be defined such that B1, B2 ∈ [0,1).");
+        }
+
+        this.B1 = B1;
+        this.B2 = B2;
+        this.weightDecay = weightDecay;
+        this.timeStep = 0;
+    }
+
+    public Adam(float weightDecay) {
+        this.B1 = 0.9f;
+        this.B2 = 0.999f;
+        this.weightDecay = weightDecay;
         this.timeStep = 0;
     }
 
@@ -53,8 +73,11 @@ public class Adam implements Optimizer {
                     float correct1stMoment = new1stMoment / (1 - (float) Math.pow(this.B1, this.timeStep));
                     float correct2ndMoment = new2ndMoment / (1 - (float) Math.pow(this.B2, this.timeStep));
 
+                    float adamCalculation = learningRate * (correct1stMoment / (float) (Math.sqrt(correct2ndMoment) + E));
+                    float decayCalculation = this.weightDecay * currWeight * learningRate;
+
                     // grad descent
-                    layers[i].setWeight(j, k, currWeight - (learningRate * (correct1stMoment / (float) (Math.sqrt(correct2ndMoment) + E))));
+                    layers[i].setWeight(j, k, currWeight - adamCalculation - decayCalculation);
                 }
 
                 float currBias = layers[i].getBiases().get(j);
@@ -73,8 +96,11 @@ public class Adam implements Optimizer {
                 float correct1stMoment = new1stMoment / (1 - (float) Math.pow(this.B1, this.timeStep));
                 float correct2ndMoment = new2ndMoment / (1 - (float) Math.pow(this.B2, this.timeStep));
 
+                float adamCalculation = learningRate * (correct1stMoment / (float) (Math.sqrt(correct2ndMoment) + E));
+                float decayCalculation = this.weightDecay * currBias * learningRate;
+
                 // grad descent
-                layers[i].setBias(j, currBias - (learningRate * (correct1stMoment / (float) (Math.sqrt(correct2ndMoment) + E))));
+                layers[i].setBias(j, currBias - adamCalculation - decayCalculation);
             }
         }
     }
