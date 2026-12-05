@@ -56,7 +56,7 @@ public class AdamW implements Optimizer {
                     float correct2ndMoment = new2ndMoment / (1 - (float) Math.pow(this.B2, this.timeStep));
 
                     // grad descent
-                    layers[i].setWeight(j, k, currWeight - ((learningRate * (correct1stMoment / (float) (Math.sqrt(correct2ndMoment) + E))) + (this.weightDecay * currWeight)));
+                    layers[i].setWeight(j, k, currWeight - ((learningRate * (correct1stMoment / (float) (Math.sqrt(correct2ndMoment) + E))) + (this.weightDecay * currWeight * learningRate)));
                 }
 
                 float currBias = layers[i].getBiases().get(j);
@@ -76,7 +76,7 @@ public class AdamW implements Optimizer {
                 float correct2ndMoment = new2ndMoment / (1 - (float) Math.pow(this.B2, this.timeStep));
 
                 // grad descent
-                layers[i].setBias(j, currBias - ((learningRate * (correct1stMoment / (float) (Math.sqrt(correct2ndMoment) + E))) + (this.weightDecay * currBias)));
+                layers[i].setBias(j, currBias - ((learningRate * (correct1stMoment / (float) (Math.sqrt(correct2ndMoment) + E))) + (this.weightDecay * currBias * learningRate)));
             }
         }
     }
