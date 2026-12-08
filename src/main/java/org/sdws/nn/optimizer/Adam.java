@@ -69,15 +69,8 @@ public class Adam implements Optimizer {
                     float new2ndMoment = (this.B2 * secondVel) + ((1 - this.B2) * (weightGrad * weightGrad));
                     layers[i].set2ndWeightVelocity(j, k, new2ndMoment);
 
-                    // bias corrections
-                    float correct1stMoment = new1stMoment / (1 - (float) Math.pow(this.B1, this.timeStep));
-                    float correct2ndMoment = new2ndMoment / (1 - (float) Math.pow(this.B2, this.timeStep));
-
-                    float adamCalculation = learningRate * (correct1stMoment / (float) (Math.sqrt(correct2ndMoment) + E));
-                    float decayCalculation = this.weightDecay * currWeight * learningRate;
-
                     // grad descent
-                    layers[i].setWeight(j, k, currWeight - adamCalculation - decayCalculation);
+                    layers[i].setWeight(j, k, returnCalculation(currWeight, new1stMoment, new2ndMoment, learningRate));
                 }
 
                 float currBias = layers[i].getBiases().get(j);
@@ -92,16 +85,20 @@ public class Adam implements Optimizer {
                 float new2ndMoment = (this.B2 * secondVel) + ((1 - this.B2) * (biasGrad * biasGrad));
                 layers[i].setBias2ndVelocity(j, new2ndMoment);
 
-                // bias corrections
-                float correct1stMoment = new1stMoment / (1 - (float) Math.pow(this.B1, this.timeStep));
-                float correct2ndMoment = new2ndMoment / (1 - (float) Math.pow(this.B2, this.timeStep));
-
-                float adamCalculation = learningRate * (correct1stMoment / (float) (Math.sqrt(correct2ndMoment) + E));
-                float decayCalculation = this.weightDecay * currBias * learningRate;
-
                 // grad descent
-                layers[i].setBias(j, currBias - adamCalculation - decayCalculation);
+                layers[i].setBias(j, returnCalculation(currBias, new1stMoment, new2ndMoment, learningRate));
             }
         }
+    }
+
+    private float returnCalculation(float currValue, float firstMoment, float secondMoment, float learningRate) {
+        // bias corrections
+        float correct1stMoment = firstMoment / (1 - (float) Math.pow(this.B1, this.timeStep));
+        float correct2ndMoment = secondMoment / (1 - (float) Math.pow(this.B2, this.timeStep));
+
+        float adamCalculation = learningRate * (correct1stMoment / (float) (Math.sqrt(correct2ndMoment) + E));
+        float decayCalculation = this.weightDecay * currValue * learningRate;
+
+        return currValue - adamCalculation - decayCalculation;
     }
 }
