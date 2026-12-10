@@ -3,6 +3,7 @@ package org.sdws;
 import org.sdws.mathematics.*;
 import org.sdws.nn.NetworkLayer;
 import org.sdws.nn.NeuralNetwork;
+import org.sdws.nn.optimizer.*;
 import org.sdws.util.LossAlgorithm;
 import org.sdws.visualizer.NeuralVisualizer;
 
@@ -12,7 +13,8 @@ public class Main {
         NetworkLayer second = new NetworkLayer(6,4, new ReLU());
         NetworkLayer softmax = new NetworkLayer(4, 4, new Softmax());
         NeuralNetwork network = new NeuralNetwork(
-                0.0001f,
+                0.01f,
+                new Adam(0.001f),
                 LossAlgorithm.CCELoss,
                 first, second, softmax
         );
@@ -30,7 +32,8 @@ public class Main {
         softmax2.setWeights(wSx2);
 
         NeuralNetwork network2 = new NeuralNetwork(
-                0.0001f,
+                0.001f,
+                new SGD(0.9f),
                 LossAlgorithm.CCELoss,
                 first2, second2, softmax2
         );
@@ -48,41 +51,7 @@ public class Main {
                 new float[]{0f, 0f, 0f, 1f}
         );
 
-        System.out.println("\nnetwork before:");
-        for (int i = 0; i < data.shape[0]; i++) {
-            network.input(NArray.FromElements(data.getMatrixArray()[i]));
-            network.forwardPass();
-            System.out.println(network.output);
-        }
-        System.out.println();
-
-        sgd(network, data, batchOutput, 50000);
-
-        System.out.println("\nnetwork after:");
-        for (int i = 0; i < data.shape[0]; i++) {
-            network.input(NArray.FromElements(data.getMatrixArray()[i]));
-            network.forwardPass();
-            System.out.println(network.output);
-        }
-        System.out.println("\n=====================================================\n");
-
-        System.out.println("\nnetwork before:");
-        for (int i = 0; i < data.shape[0]; i++) {
-            network2.input(NArray.FromElements(data.getMatrixArray()[i]));
-            network2.forwardPass();
-            System.out.println(network2.output);
-        }
-        System.out.println();
-
-        fullBatch(network2, data, batchOutput, 50000);
-
-        System.out.println("\nnetwork after:");
-        System.out.println();
-        for (int i = 0; i < data.shape[0]; i++) {
-            network2.input(NArray.FromElements(data.getMatrixArray()[i]));
-            network2.forwardPass();
-            System.out.println(network2.output);
-        }
+        network.train(data, batchOutput, 30000, 4);
 
         //NeuralVisualizer.run(network);
     }

@@ -130,6 +130,21 @@ public class NArray {
         return matrix;
     }
 
+    public float[][] getRows(int start, int end) {
+        if (matrix == null) {
+            throw new IllegalStateException("Cannot get multiple rows of a vector instance.");
+        }
+
+        float[][] output = new float[end - start][this.shape[1]];
+        float[][] matrixArray = this.getMatrixArray();
+
+        for (int i = start; i < end; i++) {
+            output[i - start] = matrixArray[i];
+        }
+
+        return output;
+    }
+
     /**
      * Mutates the NArray in place to transpose between matrices and vectors.
      */

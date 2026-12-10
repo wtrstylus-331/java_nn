@@ -12,7 +12,10 @@ public class NetworkLayer {
 
     protected NetworkLayer prevLayer, nextLayer;
 
-    protected NArray neuronDeltas, weightGrads, biasGrads;
+    protected NArray neuronDeltas;
+    protected NArray weightGrads, biasGrads;
+    protected NArray weightVelocities, biasVelocities;              // for sgd momentum
+    protected NArray weightSecondVelocities, biasSecondVelocities;  // for adam
 
     protected int neurons;
 
@@ -38,6 +41,10 @@ public class NetworkLayer {
         this.nextLayer = null;
 
         this.neuronDeltas = null;
+        this.weightVelocities = null;
+        this.weightSecondVelocities = null;
+        this.biasVelocities = null;
+        this.biasSecondVelocities = null;
         this.weightGrads = NArray.CreateZeros(neurons, inputs);
         this.biasGrads = NArray.CreateZeros(neurons);
 
@@ -67,6 +74,10 @@ public class NetworkLayer {
         this.nextLayer = null;
 
         this.neuronDeltas = null;
+        this.weightVelocities = null;
+        this.weightSecondVelocities = null;
+        this.biasVelocities = null;
+        this.biasSecondVelocities = null;
         this.weightGrads = NArray.CreateZeros(neurons, inputs);
         this.biasGrads = NArray.CreateZeros(neurons);
 
@@ -91,6 +102,76 @@ public class NetworkLayer {
 
     public void setWeights(NArray weights) {
         this.weights = weights;
+    }
+
+    public void setWeight(int neuronRow, int weightColumn, float value) {
+        this.weights.set(neuronRow, weightColumn, value);
+    }
+
+    public NArray getBiases() {
+        return this.biases;
+    }
+
+    public void setBiases(NArray weights) {
+        this.weights = weights;
+    }
+
+    public void setBias(int neuron, float value) {
+        this.biases.set(neuron, value);
+    }
+
+    public NArray getWeightGrads() {
+        return this.weightGrads;
+    }
+
+    public NArray getBiasGrads() {
+        return this.biasGrads;
+    }
+
+    public NArray getWeightVelocities() {
+        return this.weightVelocities;
+    }
+
+    public void setWeightVelocity(int neuronRow, int weightColumn, float value) {
+        this.weightVelocities.set(neuronRow, weightColumn, value);
+    }
+
+    public NArray get2ndWeightVelocities() {
+        return this.weightSecondVelocities;
+    }
+
+    public void set2ndWeightVelocity(int neuronRow, int weightColumn, float value) {
+        this.weightSecondVelocities.set(neuronRow, weightColumn, value);
+    }
+
+    public NArray getBiasVelocities() {
+        return this.biasVelocities;
+    }
+
+    public void setBiasVelocity(int neuron, float value) {
+        this.biasVelocities.set(neuron, value);
+    }
+
+    public NArray getBias2ndVelocities() {
+        return this.biasSecondVelocities;
+    }
+
+    public void setBias2ndVelocity(int neuron, float value) {
+        this.biasSecondVelocities.set(neuron, value);
+    }
+
+    protected void initVelocities() {
+        if (this.weightVelocities == null && this.biasVelocities == null) {
+            this.weightVelocities = NArray.CreateZeros(neurons, numInputs);
+            this.biasVelocities = NArray.CreateZeros(neurons);
+        }
+    }
+
+    protected void init2ndVelocities() {
+        if (this.weightSecondVelocities == null && this.biasSecondVelocities == null) {
+            this.weightSecondVelocities = NArray.CreateZeros(neurons, numInputs);
+            this.biasSecondVelocities = NArray.CreateZeros(neurons);
+        }
     }
 
     /**
