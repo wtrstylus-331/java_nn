@@ -1,16 +1,16 @@
-~ An attempt at making a Java library for creating, evaluating, and utilizing Neural Networks, with total flexibility in mind. This project originally started with a desire to learn and implement Neural Networks for areas such as Reinforcement Learning (which will hopefully be implemented via Java GUI environments/games). The reason I started with Java, rather than Python, was to get a sense of how a complex system such as an ANN would work in an Object-Oriented, statically typed language, which would also make it simple to implement the same idea in other languages like C#.
+An attempt at making a Java library for creating, evaluating, and utilizing Neural Networks, with total flexibility in mind. This project originally started with a desire to learn and implement Neural Networks for areas such as Reinforcement Learning (which will hopefully be implemented via Java GUI environments/games). The reason I started with Java, rather than Python, was to get a sense of how a complex system such as an ANN would work in an Object-Oriented, statically typed language, which would also make it simple to implement the same idea in other languages like C# or Kotlin.
 
 # Overview
 ### Implemented
 - Mathematical logic for vectors and matrices, collapsed into a single class **_NArray_**, to dynamically handle both cases for flexibility and efficiency as a result of inspiration from the Python _numpy_ library
-- Various activation functions and algorithms (Step, Sigmoid, ReLU, Softmax), along with feed forward algorithm for the _**NeuralNetwork**_ class
+- Various activation functions and algorithms (Sigmoid, ReLU, Softmax), along with feed forward algorithm for the _**NeuralNetwork**_ class
 - Various methods of calculating loss divided into cases for single vector input/output and batches of multiple vectors (as matrices); loss algorithms being Mean Squared Error, Root MSE, Cross-Categorical Entropy, Binary Categorical Entropy
 - GUI class solely meant to display Neural Networks
-- Backpropagation algorithms for CCE + Softmax and MSE (not handling Softmax) to handle both single vector inputs (stochastic gradient descent) and batches of vector inputs as matrices (batch gradient descent)
+- Backpropagation algorithms for CCE + Softmax and MSE (not handling Softmax)
+- Gradient descent (stochastic, mini-batch, full-batch) as well as gradient descent with optimizers (Adam, RMSProp, SGD w/ decay)
 
 ### TODO
-- Implement gradient descent algorithms for remaining loss functions for the backpropagation process
-- Optimizers for gradient descent
+- Refactor some of the current architecture with proper design patterns (NArray with Iterator + NeuralNetwork creation with Builder)
 - Implement MVC design principles to structure the core GUI application with features such as manual forward/backward passing and value inspection for individual neurons
 - As usual, proper documentation for methods/functions
 
@@ -22,10 +22,11 @@
 The current architecture of this library is constantly changing to accommodate for future ideas/necessities and to ensure that programs made with this architecture will compile and run as desired, with no errors.
 #### Architecture:
 - **_NArray_** is the main class that holds logic for vector/matrix operations for floats only
-- **_Activation_** is the class that holds logic for computing values into their respective activation function
+- **_Activation_** is the main interface that defines methods for values computed via activation functions as well as their derivatives (which are subclasses that inherit this interface)
+  - ReLU, Sigmoid, Softmax subclasses
 - **_NetworkLayer_** is the class that enables the user to create neurons and specify an activation function for all neurons in this layer, representing weights and biases via the **_NArray_** class
 - **_NeuralNetwork_** is the class where you can assemble layer objects into a network, with a dedicated _feedForward_ method and attributes to access loss and output for testing purposes
-- **_ActivationFunc_** & **_LossAlgorithm_** are enums containing the currently implemented activation functions and loss calculation algorithms, which are mentioned and used in various methods for the previous classes
+- **_LossAlgorithm_** is an enum containing the currently implemented loss calculation algorithms, which are mentioned and used in various methods for the previous classes
 - **_NeuralVisualizer_** is a JavaFX application class meant to display components of a Neural Network created by the user to a hand-crafted GUI, the goal is to be able to manually feed forward/backward between layers and inspect weights/biases, with more features to come
 
 # Playing around with it
