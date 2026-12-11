@@ -19,25 +19,6 @@ public class Main {
                 first, second, softmax
         );
 
-        NetworkLayer first2 = new NetworkLayer(3,6, new ReLU());
-        NetworkLayer second2 = new NetworkLayer(6,4, new ReLU());
-        NetworkLayer softmax2 = new NetworkLayer(4, 4, new Softmax());
-
-        NArray wF2 = NArray.DeepCopy(first.getWeights());
-        NArray wS2 = NArray.DeepCopy(second.getWeights());
-        NArray wSx2 = NArray.DeepCopy(softmax.getWeights());
-
-        first2.setWeights(wF2);
-        second2.setWeights(wS2);
-        softmax2.setWeights(wSx2);
-
-        NeuralNetwork network2 = new NeuralNetwork(
-                0.001f,
-                new SGD(0.9f),
-                LossAlgorithm.CCELoss,
-                first2, second2, softmax2
-        );
-
         NArray data = NArray.FromRows(
                 new float[]{-0.8228878f, 0.17324293f, -0.06841123f},
                 new float[]{-0.9486228f, -0.84785914f, -0.84727573f},
@@ -54,55 +35,5 @@ public class Main {
         network.train(data, batchOutput, 30000, 4);
 
         //NeuralVisualizer.run(network);
-    }
-
-    static void sgd(NeuralNetwork network, NArray dataset, NArray outputset, int iterations) {
-        System.out.println("SGD:");
-        float[][] desiredArray = outputset.getMatrixArray();
-        float[][] datasetArray = dataset.getMatrixArray();
-
-        long start = System.currentTimeMillis();
-        String[] startEnd = new String[2];
-
-        for (int i = 0; i < iterations; i++) {
-            for (int j = 0; j < datasetArray.length; j++) {
-                NArray vec = NArray.FromElements(datasetArray[j]);
-                NArray desiredVec = NArray.FromElements(desiredArray[j]);
-
-                network.input(vec);
-                network.forwardPass();
-                network.calculateLoss(desiredVec);
-                if (i == 0) {
-                    startEnd[0] = "loss: " + network.loss() + " output: " + network.output.toString();
-                }
-                network.backwardPass(desiredVec);
-            }
-        }
-        startEnd[1] = "loss: " + network.loss() + " output: " + network.output.toString();
-        long end = System.currentTimeMillis();
-        System.out.println("time: " + (end - start) + " ms");
-        System.out.println("first run: "+ startEnd[0] + "\nlast run: " + startEnd[1]);
-    }
-
-    static void fullBatch(NeuralNetwork network, NArray dataset, NArray outputset, int iterations) {
-        System.out.println("Full Batch GD:");
-
-        long start = System.currentTimeMillis();
-        String[] startEnd = new String[2];
-
-        for (int i = 0; i < iterations; i++) {
-            network.input(dataset);
-            network.forwardPass();
-            network.calculateLoss(outputset);
-            if (i == 0) {
-                startEnd[0] = "loss: " + network.loss() + " output: " + network.output.toString();
-            }
-            network.backwardPass(outputset);
-        }
-        startEnd[1] = "loss: " + network.loss() + " output: " + network.output.toString();
-
-        long end = System.currentTimeMillis();
-        System.out.println("time: " + (end - start) + " ms");
-        System.out.println("first run: "+ startEnd[0] + "\nlast run: " + startEnd[1]);
     }
 }
