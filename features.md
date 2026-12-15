@@ -4,6 +4,9 @@ This is mainly a document to keep track of current branches meant to implement c
 ### master
 - Contains all up-to-date code
 
+### Serialization
+- Logic to save and load weights/bias parameters of a network to and from a file.
+
 # Past Branches
 ### ActivationRefactor
 #### Merged 23/11/2026
