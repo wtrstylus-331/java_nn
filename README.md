@@ -12,6 +12,7 @@ An attempt at making a Java library for creating, evaluating, and utilizing Neur
 ### TODO
 - Refactor some of the current architecture with proper design patterns (NArray with Iterator + NeuralNetwork creation with Builder)
 - Implement MVC design principles to structure the core GUI application with features such as manual forward/backward passing and value inspection for individual neurons
+- Parameter serialization to save/load neural networks
 - As usual, proper documentation for methods/functions
 
 ### Use cases
@@ -24,6 +25,8 @@ The current architecture of this library is constantly changing to accommodate f
 - **_NArray_** is the main class that holds logic for vector/matrix operations for floats only
 - **_Activation_** is the main interface that defines methods for values computed via activation functions as well as their derivatives (which are subclasses that inherit this interface)
   - ReLU, Sigmoid, Softmax subclasses
+- **_Optimizer_** is the main interface that defines the method to optimize parameters of a network after each backpropagation pass
+  - Adam, RMSProp, SGD subclasses
 - **_NetworkLayer_** is the class that enables the user to create neurons and specify an activation function for all neurons in this layer, representing weights and biases via the **_NArray_** class
 - **_NeuralNetwork_** is the class where you can assemble layer objects into a network, with a dedicated _feedForward_ method and attributes to access loss and output for testing purposes
 - **_LossAlgorithm_** is an enum containing the currently implemented loss calculation algorithms, which are mentioned and used in various methods for the previous classes
