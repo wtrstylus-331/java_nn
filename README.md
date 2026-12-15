@@ -38,9 +38,9 @@ First we create three layers.<br>
 It is important that the # of neurons of the **i-1**th layer is equivalent to the input argument for the **i**th layer (except for the first layer)<br>
 Also note that it is not strictly necessary to instantiate a totally seperate layer for the softmax calculation, as this setup could also work with only 2 layers (one ReLU and the last one being Softmax) having six and four neurons respectively, though the extra softmax layer is shown for demonstration and clarity purposes.
 ```
-NetworkLayer first = new NetworkLayer(3,6, ActivationFunc.ReLU); // this layer takes in 3 inputs and has 6 neurons (outputs)
-NetworkLayer second = new NetworkLayer(6,4, ActivationFunc.ReLU); // this layer takes in 6 inputs and has 4 neurons (outputs)
-NetworkLayer softmax = new NetworkLayer(4,4, ActivationFunc.Softmax); // this layer takes in 4 inputs and has 4 neurons (outputs)
+NetworkLayer first = new NetworkLayer(3, 6, new ReLU()); // this layer takes in 3 inputs and has 6 neurons (outputs)
+NetworkLayer second = new NetworkLayer(6, 4, new ReLU()); // this layer takes in 6 inputs and has 4 neurons (outputs)
+NetworkLayer softmax = new NetworkLayer(4, 4, new Softmax()); // this layer takes in 4 inputs and has 4 neurons (outputs)
 ```
 <br>
 
@@ -48,9 +48,10 @@ Now we initialize a new NeuralNetwork object.<br>
 Note that the third parameter for the NeuralNetwork class is a varargs parameter, thus you can add as many layers as possible, but it would be advisable to keep it non-empty.
 ```
 NeuralNetwork network = new NeuralNetwork(
-        0.001f, // learning rate
-        LossAlgorithm.CCELoss, // loss algorithm via enum
-        first, second, softmax // layer arguments
+        0.001f,                 // learning rate
+        new SGD(),              // optimizer object (traditional stochastic gradient descent)
+        LossAlgorithm.CCELoss,  // loss algorithm via enum
+        first, second, softmax  // layer arguments
 );
 ```
 <br>
