@@ -33,7 +33,5 @@ public class Main {
         );
 
         network.train(data, batchOutput, 30000, 4);
-
-        //NeuralVisualizer.run(network);
     }
 }
