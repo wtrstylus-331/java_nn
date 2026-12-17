@@ -4,6 +4,7 @@ import org.sdws.mathematics.*;
 import org.sdws.nn.NetworkLayer;
 import org.sdws.nn.NeuralNetwork;
 import org.sdws.nn.optimizer.*;
+import org.sdws.nn.util.NetworkSerializer;
 import org.sdws.util.LossAlgorithm;
 import org.sdws.visualizer.NeuralVisualizer;
 
@@ -32,6 +33,8 @@ public class Main {
                 new float[]{0f, 0f, 0f, 1f}
         );
 
+        NetworkSerializer serializer = new NetworkSerializer();
+        serializer.saveToFile(network, "test");
         network.train(data, batchOutput, 30000, 4);
 
         //NeuralVisualizer.run(network);
