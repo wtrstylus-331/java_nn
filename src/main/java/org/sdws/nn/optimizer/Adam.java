@@ -101,4 +101,9 @@ public class Adam implements Optimizer {
 
         return currValue - adamCalculation - decayCalculation;
     }
+
+    @Override
+    public String toString() {
+        return "Adam:\n\t%f, %f, %f, %d".formatted(this.B1, this.B2, this.weightDecay, this.timeStep);
+    }
 }
