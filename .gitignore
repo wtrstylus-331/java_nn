@@ -15,6 +15,7 @@ notes.txt
 *.iws
 *.iml
 *.ipr
+*.jnn
 
 ### Eclipse ###
 .apt_generated
