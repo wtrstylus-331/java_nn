@@ -131,6 +131,10 @@ public class NeuralNetwork {
         return this.desiredOutput;
     }
 
+    public Optimizer getOptimizer() {
+        return this.optimizer;
+    }
+
     /**
      * for debug purposes
      */
