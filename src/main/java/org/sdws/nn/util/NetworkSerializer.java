@@ -19,7 +19,11 @@ public class NetworkSerializer implements Serializer {
         File file = new File(matcher.matches() ? matcher.group(1) + ".jnn" : "networkOutput.jnn");
 
         try {
+            NetworkLayer[] layers = network.getLayers();
             BufferedWriter writer = new BufferedWriter(new FileWriter(file));
+
+            writer.write("%f\n%s\n".formatted(network.learningRate(), network.lossAlgorithm()));
+
             writer.close();
         } catch (IOException e) {
             throw new RuntimeException(e);
