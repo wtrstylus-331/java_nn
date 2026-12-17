@@ -88,6 +88,10 @@ public class NetworkLayer {
         return this.neurons;
     }
 
+    public int getNumberOfInputs() {
+        return this.numInputs;
+    }
+
     public NetworkLayer getPrevLayer() {
         return this.prevLayer;
     }
