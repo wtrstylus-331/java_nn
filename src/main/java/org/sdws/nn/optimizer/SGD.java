@@ -19,7 +19,7 @@ public class SGD implements Optimizer {
 
     @Override
     public void optimize(NeuralNetwork network) {
-        if (Float.isNaN(momentum)) {
+        if (Float.isNaN(momentum) || this.momentum == 0f) {
             this.stochasticDescent(network);
         } else {
             this.momentumDescent(network);
@@ -82,5 +82,10 @@ public class SGD implements Optimizer {
                 layers[i].setBias(j, currBias - (learningRate * newWeightVelocity));
             }
         }
+    }
+
+    @Override
+    public String toString() {
+        return "SGD:\n%f".formatted(this.momentum);
     }
 }

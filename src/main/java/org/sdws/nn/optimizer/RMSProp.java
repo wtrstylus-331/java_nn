@@ -10,10 +10,12 @@ public class RMSProp implements Optimizer {
 
     public RMSProp() {
         this.decayRate = 0.9f;
+        this.timeStep = 0;
     }
 
     public RMSProp(float rho) {
         this.decayRate = rho;
+        this.timeStep = 0;
     }
 
     @Override
@@ -49,5 +51,10 @@ public class RMSProp implements Optimizer {
                 layers[i].setBias(j, currBias - ((learningRate / ((float) (Math.sqrt(new2ndMoment) + E))) * biasGrad));
             }
         }
+    }
+
+    @Override
+    public String toString() {
+        return "RMSProp:\n%f, %d".formatted(this.decayRate, this.timeStep);
     }
 }
