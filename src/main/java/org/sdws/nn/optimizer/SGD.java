@@ -9,8 +9,8 @@ public class SGD implements Optimizer {
     public SGD() {
         this.momentum = Float.NaN;
     }
-    public SGD(float B) {
-        this.momentum = B;
+    public SGD(float momentum) {
+        this.momentum = momentum;
     }
 
     public float getMomentum() {
@@ -19,7 +19,7 @@ public class SGD implements Optimizer {
 
     @Override
     public void optimize(NeuralNetwork network) {
-        if (Float.isNaN(momentum) || this.momentum == 0f) {
+        if (Float.isNaN(momentum)) {
             this.stochasticDescent(network);
         } else {
             this.momentumDescent(network);
