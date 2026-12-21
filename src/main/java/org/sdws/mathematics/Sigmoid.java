@@ -28,4 +28,9 @@ public class Sigmoid implements Activation {
     public float computeDerivative(float input) {
         return input * (1 - input);
     }
+
+    @Override
+    public String toString() {
+        return "Sigmoid";
+    }
 }

@@ -28,4 +28,9 @@ public class ReLU implements Activation {
     public float computeDerivative(float input) {
         return input > 0 ? 1 : 0;
     }
+
+    @Override
+    public String toString() {
+        return "ReLU";
+    }
 }

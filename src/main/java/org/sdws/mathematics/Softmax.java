@@ -62,4 +62,9 @@ public class Softmax implements Activation {
         //todo: implement matrix derivative
         throw new UnsupportedOperationException("softmax derivative not implemented yet");
     }
+
+    @Override
+    public String toString() {
+        return "Softmax";
+    }
 }
