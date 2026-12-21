@@ -100,6 +100,10 @@ public class NetworkLayer {
         return this.nextLayer;
     }
 
+    public Activation getActivation() {
+        return this.activation;
+    }
+
     public NArray getWeights() {
         return this.weights;
     }
