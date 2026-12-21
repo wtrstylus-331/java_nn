@@ -46,6 +46,7 @@ public class NetworkSerializer implements Serializer {
                         .replace("[", "")
                         .replace("]", "")
                 ); writer.newLine();
+                writer.write(layers[i].getActivation().toString()); writer.newLine();
             }
 
             writer.close();
