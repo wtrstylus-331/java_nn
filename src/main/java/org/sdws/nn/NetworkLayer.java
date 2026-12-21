@@ -120,8 +120,8 @@ public class NetworkLayer {
         return this.biases;
     }
 
-    public void setBiases(NArray weights) {
-        this.weights = weights;
+    public void setBiases(NArray biases) {
+        this.biases = biases;
     }
 
     public void setBias(int neuron, float value) {
