@@ -8,6 +8,8 @@ import org.sdws.nn.util.NetworkSerializer;
 import org.sdws.util.LossAlgorithm;
 import org.sdws.visualizer.NeuralVisualizer;
 
+import java.io.File;
+
 public class Main {
     public static void main(String[] args) {
         NetworkLayer first = new NetworkLayer(3,6, new ReLU());
@@ -34,8 +36,11 @@ public class Main {
         );
 
         NetworkSerializer serializer = new NetworkSerializer();
-        serializer.saveToFile(network, "test");
-        network.train(data, batchOutput, 30000, 4);
+//        serializer.saveToFile(network, "test");
+//        network.train(data, batchOutput, 30000, 4);
+
+        NeuralNetwork test = serializer.loadFromFile(new File("networkOutput.jnn"));
+        test.train(data, batchOutput, 10000, 4);
 
         //NeuralVisualizer.run(network);
     }
