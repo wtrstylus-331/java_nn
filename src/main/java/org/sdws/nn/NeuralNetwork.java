@@ -685,7 +685,7 @@ public class NeuralNetwork {
 
         if (!(this.layers[this.layers.length - 1].activation instanceof Sigmoid)) {
             throw new IllegalArgumentException(
-                    "The layer being used to calculate BCE Loss must have its activation function set to the Sigmoid activation function (Sigmoid)."
+                    "The last layer being used to calculate BCE Loss must have its activation function set to the Sigmoid activation function (Sigmoid)."
             );
         }
 
