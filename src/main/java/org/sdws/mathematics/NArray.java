@@ -9,7 +9,7 @@ public class NArray {
     private float[][] matrix;
     public int elements, dimension;
     public int[] shape;
-    private static Random rand = new Random();
+    private static Random rand = null;
 
     /*
     Class methods
@@ -280,6 +280,10 @@ public class NArray {
     }
 
     public static NArray CreateRandom(int length) {
+        if (rand == null) {
+            rand = new Random();
+        }
+
         float[] input = new float[length];
         for (int i = 0; i < length; i++) {
             input[i] = (rand.nextFloat() * 2) - 1;
@@ -289,6 +293,10 @@ public class NArray {
     }
 
     public static NArray CreateRandom(int rows, int columns) {
+        if (rand == null) {
+            rand = new Random();
+        }
+
         float[][] input = new float[rows][columns];
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < columns; j++) {
@@ -300,6 +308,10 @@ public class NArray {
     }
 
     public static NArray InitializeHe(int rows, int columns) {
+        if (rand == null) {
+            rand = new Random();
+        }
+
         float[][] input = new float[rows][columns];
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < columns; j++) {
