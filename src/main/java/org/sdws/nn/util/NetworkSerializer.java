@@ -59,146 +59,39 @@ public class NetworkSerializer implements Serializer {
         Pattern optimizerPattern = Pattern.compile("^[a-zA-Z]{3,}:$");
         try {
             BufferedReader reader = new BufferedReader(new FileReader(file));
+            String line = reader.readLine().trim();
 
             // predictable data first
-            float lr = 0f;
-            String line = reader.readLine().trim();
-            if (line.matches(lrPattern.toString())) {
-                lr = Float.parseFloat(line);
-            } else {
+            if (!line.matches(lrPattern.toString())) {
                 throw new IllegalArgumentException("Improper syntax in file for neural network learning rate.");
             }
+            float lr = Float.parseFloat(line);
 
             line = reader.readLine().trim();
-            LossAlgorithm lossAlgo = null;
-            if (line.matches(lossAlgoPattern.toString())) {
-                lossAlgo = LossAlgorithm.valueOf(line);
-            } else {
-                throw new IllegalArgumentException("Improper syntax in file for neural network loss algorithm.");
+            if (!line.matches(lossAlgoPattern.toString())) {
+                throw new IllegalArgumentException("Improper syntax in file for neural network's loss algorithm.");
             }
+            LossAlgorithm lossAlgo = LossAlgorithm.valueOf(line);
 
             line = reader.readLine().trim();
-            Optimizer optimizer = null; String optType = "";
-            if (line.matches(optimizerPattern.toString())) {
-                optType = line;
-            } else {
+            if (!line.matches(optimizerPattern.toString())) {
                 throw new IllegalArgumentException("Improper syntax in file for neural network's optimizer");
             }
+            String optimizerType = line;
 
             line = reader.readLine().trim().replace(" ", "");
-            switch (optType) {
-                case "Adam:": {
-                    Pattern p = Pattern.compile("^([0-9]*\\.?[0-9]+),([0-9]*\\.?[0-9]+),([0-9]*\\.?[0-9]+),[0-9]+$");
-                    Matcher m = p.matcher(line);
-                    if (m.matches()) {
-                        float B1 = Float.parseFloat(m.group(1));
-                        float B2 = Float.parseFloat(m.group(2));
-                        float decay = Float.parseFloat(m.group(3));
-                        optimizer = new Adam(B1, B2, decay);
-                    } else {
-                        throw new IllegalArgumentException("Improper syntax in file for Adam optimizer details.");
-                    }
-                    break;
-                }
-                case "RMSProp:": {
-                    Pattern p = Pattern.compile("^([0-9]*\\.?[0-9]+),[0-9]+$");
-                    Matcher m = p.matcher(line);
-                    if (m.matches()) {
-                        float decay = Float.parseFloat(m.group(1));
-                        optimizer = new RMSProp(decay);
-                    } else {
-                        throw new IllegalArgumentException("Improper syntax in file for RMSProp optimizer details.");
-                    }
-                    break;
-                }
-                default: {
-                    Pattern p = Pattern.compile("^([0-9]*\\.?[0-9]+|NaN)$");
-                    Matcher m = p.matcher(line);
-                    if (m.matches()) {
-                        float momentum = Float.parseFloat(m.group(1));
-                        optimizer = new SGD(momentum);
-                    }  else {
-                        throw new IllegalArgumentException("Improper syntax in file for optimizer details.");
-                    }
-                    break;
-                }
-            }
+            Optimizer optimizer = getOptimizer(optimizerType, line);
 
             line = reader.readLine().trim();
-            int numLayers = 0;
-            if (line.matches("^\\d$")) {
-                numLayers = Integer.parseInt(line);
-            } else {
+            if (!line.matches("^\\d$")) {
                 throw new IllegalArgumentException("Improper syntax in file for number of layers for neural network.");
             }
+            int numLayers = Integer.parseInt(line);
 
-            if (numLayers <= 0) {
-                throw new IllegalArgumentException("Number of layers for neural network cannot be <= 0.");
-            }
+            if (numLayers <= 0) throw new IllegalArgumentException("Number of layers for neural network cannot be <= 0.");
 
             // reading layers
-            NetworkLayer[] layers = new NetworkLayer[numLayers];
-            for (int i = 0; i < numLayers; i++) {
-                line = reader.readLine().trim().replace(" ", "");
-                if (!line.matches("^\\d,\\d$")) {
-                    throw new IllegalArgumentException("Improper syntax in file for #inputs, #neurons for layer " + (i + 1) + ".");
-                }
-                // 0th index is inputs, 1st index is # neurons
-                int[] details = new int[]{Integer.parseInt(line.split(",")[0]), Integer.parseInt(line.split(",")[1])};
-
-                if (details[0] <= 0 ||  details[1] <= 0) {
-                    throw new IllegalArgumentException("Number of inputs/neurons for layer " + (i + 1) + " cannot be <= 0.");
-                }
-
-                NArray layerWeights = NArray.CreateZeros(details[1], details[0]);
-                for (int r = 0; r < layerWeights.shape[0]; r++) {
-                    line = reader.readLine().trim().replace(" ", "");
-                    String[] values = line.split(",");
-
-                    if (values.length != layerWeights.shape[1]) {
-                        throw new IllegalArgumentException("Incorrect number of weights for layer " + (i + 1) + ".");
-                    }
-
-                    for (int c = 0; c < layerWeights.shape[1]; c++) {
-                        layerWeights.set(r, c, Float.parseFloat(values[c]));
-                    }
-
-                }
-
-                line = reader.readLine().trim().replace(" ", "");
-                String[] biasValues = line.split(",");
-                NArray biases = NArray.CreateZeros(details[1]);
-
-                if (biasValues.length != biases.shape[1]) {
-                    throw new IllegalArgumentException("Incorrect number of biases for layer " + (i + 1) + ".");
-                }
-
-                for (int j = 0; j < biasValues.length; j++) {
-                    biases.set(j, Float.parseFloat(biasValues[j]));
-                }
-
-                line = reader.readLine().trim().replace(" ", "");
-                Activation activation;
-                switch (line) {
-                    case "Sigmoid" -> {
-                        activation = new Sigmoid();
-                    }
-                    case "Softmax" -> {
-                        activation = new Softmax();
-                    }
-                    case "ReLU" -> {
-                        activation = new ReLU();
-                    }
-                    default -> {
-                        throw new IllegalArgumentException("Improper syntax in file for activation function for layer " + (i + 1) + ".");
-                    }
-                }
-
-                NetworkLayer curr = new NetworkLayer(details[0], details[1], activation);
-                curr.setWeights(layerWeights);
-                curr.setBiases(biases);
-                layers[i] = curr;
-            }
+            NetworkLayer[] layers = getLayers(numLayers, reader);
             reader.close();
 
             network = new NeuralNetwork(lr, optimizer, lossAlgo, layers);
@@ -208,5 +101,142 @@ public class NetworkSerializer implements Serializer {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    /**
+     * Parses the line argument to retrieve appropriate details based on the type of optimizer that has been read.
+     * @param readOptimizerType a String representing the type of optimizer that has been read so far.
+     * @param currentLine the current line read, which potentially holds details specific to the optimizer type.
+     * @return a parsed {@link Optimizer} object.
+     * @throws IllegalArgumentException if {@code currentLine} does not contain appropriate details for
+     * an {@link Optimizer} object.
+     */
+    private Optimizer getOptimizer(String readOptimizerType, String currentLine) throws IllegalArgumentException {
+        switch (readOptimizerType) {
+            case "Adam:": {
+                Pattern p = Pattern.compile("^([0-9]*\\.?[0-9]+),([0-9]*\\.?[0-9]+),([0-9]*\\.?[0-9]+),[0-9]+$");
+                Matcher m = p.matcher(currentLine);
+                if (m.matches()) {
+                    float B1 = Float.parseFloat(m.group(1));
+                    float B2 = Float.parseFloat(m.group(2));
+                    float decay = Float.parseFloat(m.group(3));
+                    return new Adam(B1, B2, decay);
+                } else {
+                    throw new IllegalArgumentException("Improper syntax in file for Adam optimizer details.");
+                }
+            }
+            case "RMSProp:": {
+                Pattern p = Pattern.compile("^([0-9]*\\.?[0-9]+),[0-9]+$");
+                Matcher m = p.matcher(currentLine);
+                if (m.matches()) {
+                    float decay = Float.parseFloat(m.group(1));
+                    return new RMSProp(decay);
+                } else {
+                    throw new IllegalArgumentException("Improper syntax in file for RMSProp optimizer details.");
+                }
+            }
+            case "SGD": {
+                Pattern p = Pattern.compile("^([0-9]*\\.?[0-9]+|NaN)$");
+                Matcher m = p.matcher(currentLine);
+                if (m.matches()) {
+                    float momentum = Float.parseFloat(m.group(1));
+                    return new SGD(momentum);
+                }  else {
+                    throw new IllegalArgumentException("Improper syntax in file for Stochastic Gradient Descent (SGD) optimizer details.");
+                }
+            }
+            default: {
+                throw new IllegalArgumentException("Improper syntax in file for optimizer details.");
+            }
+        }
+    }
+
+    /**
+     * Parses the line argument to return an activation function object.
+     * @param currentLine the current line read.
+     * @param ithLayer the ith layer being read that calls this method to parse its corresponding activation function.
+     * @return a parsed {@link Activation} object.
+     * @throws IllegalArgumentException if {@code currentLine} does not contain appropriate details for
+     * an {@link Activation} object.
+     */
+    private Activation getActivation(String currentLine, int ithLayer) throws IllegalArgumentException {
+        switch (currentLine) {
+            case "Sigmoid" -> {
+                return new Sigmoid();
+            }
+            case "Softmax" -> {
+                return new Softmax();
+            }
+            case "ReLU" -> {
+                return new ReLU();
+            }
+            default -> {
+                throw new IllegalArgumentException("Improper syntax in file for activation function for layer " + (ithLayer + 1) + ".");
+            }
+        }
+    }
+
+    /**
+     * Parses several lines of the neural network file to return an array of layer instances
+     * for neural network object creation.
+     * @param numLayers an integer representing the number of layers parsed for the neural network.
+     * @param reader a {@link BufferedReader} object meant for parsing the neural network file.
+     * @return a parsed array of {@link NetworkLayer} instances.
+     * @throws IOException if the reader is not able to access/parse the file in question.
+     * @throws IllegalArgumentException if the current line that the {@code reader} parses is not
+     * appropriate or is malformed to be able to construct layers from the read line's details.
+     */
+    private NetworkLayer[] getLayers(int numLayers, BufferedReader reader) throws IOException, IllegalArgumentException {
+        NetworkLayer[] layers = new NetworkLayer[numLayers];
+
+        for (int i = 0; i < numLayers; i++) {
+            String line = reader.readLine().trim().replace(" ", "");
+            if (!line.matches("^\\d,\\d$")) {
+                throw new IllegalArgumentException("Improper syntax in file for #inputs, #neurons for layer " + (i + 1) + ".");
+            }
+            // 0th index is inputs, 1st index is # neurons
+            int[] details = new int[]{Integer.parseInt(line.split(",")[0]), Integer.parseInt(line.split(",")[1])};
+
+            if (details[0] <= 0 ||  details[1] <= 0) {
+                throw new IllegalArgumentException("Number of inputs/neurons for layer " + (i + 1) + " cannot be <= 0.");
+            }
+
+            NArray layerWeights = NArray.CreateZeros(details[1], details[0]);
+            for (int r = 0; r < layerWeights.shape[0]; r++) {
+                line = reader.readLine().trim().replace(" ", "");
+                String[] values = line.split(",");
+
+                if (values.length != layerWeights.shape[1]) {
+                    throw new IllegalArgumentException("Incorrect number of weights for layer " + (i + 1) + ".");
+                }
+
+                for (int c = 0; c < layerWeights.shape[1]; c++) {
+                    layerWeights.set(r, c, Float.parseFloat(values[c]));
+                }
+
+            }
+
+            line = reader.readLine().trim().replace(" ", "");
+            String[] biasValues = line.split(",");
+            NArray biases = NArray.CreateZeros(details[1]);
+
+            if (biasValues.length != biases.shape[1]) {
+                throw new IllegalArgumentException("Incorrect number of biases for layer " + (i + 1) + ".");
+            }
+
+            for (int j = 0; j < biasValues.length; j++) {
+                biases.set(j, Float.parseFloat(biasValues[j]));
+            }
+
+            line = reader.readLine().trim().replace(" ", "");
+            Activation activation = getActivation(line, i);
+
+            NetworkLayer curr = new NetworkLayer(details[0], details[1], activation);
+            curr.setWeights(layerWeights);
+            curr.setBiases(biases);
+            layers[i] = curr;
+        }
+
+        return layers;
     }
 }
