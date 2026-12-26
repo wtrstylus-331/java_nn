@@ -56,7 +56,7 @@ public class NetworkSerializer implements Serializer {
 
         Pattern lrPattern = Pattern.compile("^([0-9]*\\.?[0-9]+)$");
         Pattern lossAlgoPattern = Pattern.compile("^[A-Z]{3,4}Loss$");
-        Pattern optimizerPattern = Pattern.compile("^[a-zA-Z]{3,}:$");
+        Pattern optimizerPattern = Pattern.compile("^(SGD|RMSProp|Adam):$");
         try {
             BufferedReader reader = new BufferedReader(new FileReader(file));
             String line = reader.readLine().trim();
