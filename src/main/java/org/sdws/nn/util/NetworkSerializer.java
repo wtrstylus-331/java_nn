@@ -54,6 +54,12 @@ public class NetworkSerializer implements Serializer {
     public NeuralNetwork loadFromFile(File file) {
         NeuralNetwork network = null;
 
+        if (!file.exists()) throw new IllegalArgumentException("File does not exist.");
+
+        if (!file.getName().matches("^[a-zA-Z0-9_-]\\.(txt|jnn)$")) {
+            throw new IllegalArgumentException("Invalid file name/extension.");
+        }
+
         Pattern lrPattern = Pattern.compile("^([0-9]*\\.?[0-9]+)$");
         Pattern lossAlgoPattern = Pattern.compile("^[A-Z]{3,4}Loss$");
         Pattern optimizerPattern = Pattern.compile("^(SGD|RMSProp|Adam):$");
