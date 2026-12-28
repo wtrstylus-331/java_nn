@@ -10,6 +10,18 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class NetworkSerializer implements Serializer {
+    private static final Pattern FILE_PATTERN = Pattern.compile("^[a-zA-Z0-9_-]+\\.(txt|jnn)$");
+    private static final Pattern LEARNING_PATTERN = Pattern.compile("^([0-9]*\\.?[0-9]+)$");
+    private static final Pattern LOSS_PATTERN = Pattern.compile("^[A-Z]{3,4}Loss$");
+    private static final Pattern OPTIMIZER_PATTERN = Pattern.compile("^(SGD|RMSProp|Adam):$");
+    private static final Pattern LAYERS_PATTERN = Pattern.compile("^\\d$");
+
+    private static final Pattern ADAM_DETAILS = Pattern.compile("^([0-9]*\\.?[0-9]+),([0-9]*\\.?[0-9]+),([0-9]*\\.?[0-9]+),[0-9]+$");
+    private static final Pattern RMSPROP_DETAILS = Pattern.compile("^([0-9]*\\.?[0-9]+),[0-9]+$");
+    private static final Pattern SGD_DETAILS = Pattern.compile("^([0-9]*\\.?[0-9]+|NaN)$");
+
+    private static final Pattern INPUTS_NEURONS = Pattern.compile("^\\d,\\d$");
+
     @Override
     public void saveToFile(NeuralNetwork network, String fileName) {
         Pattern p = Pattern.compile("^([a-zA-Z0-9_]+)\\.[a-zA-Z0-9_]{3,}$");
@@ -56,31 +68,28 @@ public class NetworkSerializer implements Serializer {
 
         if (!file.exists()) throw new IllegalArgumentException("File does not exist.");
 
-        if (!file.getName().matches("^[a-zA-Z0-9_-]\\.(txt|jnn)$")) {
+        if (!file.getName().matches(FILE_PATTERN.pattern())) {
             throw new IllegalArgumentException("Invalid file name/extension.");
         }
 
-        Pattern lrPattern = Pattern.compile("^([0-9]*\\.?[0-9]+)$");
-        Pattern lossAlgoPattern = Pattern.compile("^[A-Z]{3,4}Loss$");
-        Pattern optimizerPattern = Pattern.compile("^(SGD|RMSProp|Adam):$");
         try {
             BufferedReader reader = new BufferedReader(new FileReader(file));
             String line = reader.readLine().trim();
 
             // predictable data first
-            if (!line.matches(lrPattern.toString())) {
+            if (!line.matches(LEARNING_PATTERN.pattern())) {
                 throw new IllegalArgumentException("Improper syntax in file for neural network learning rate.");
             }
             float lr = Float.parseFloat(line);
 
             line = reader.readLine().trim();
-            if (!line.matches(lossAlgoPattern.toString())) {
+            if (!line.matches(LOSS_PATTERN.pattern())) {
                 throw new IllegalArgumentException("Improper syntax in file for neural network's loss algorithm.");
             }
             LossAlgorithm lossAlgo = LossAlgorithm.valueOf(line);
 
             line = reader.readLine().trim();
-            if (!line.matches(optimizerPattern.toString())) {
+            if (!line.matches(OPTIMIZER_PATTERN.pattern())) {
                 throw new IllegalArgumentException("Improper syntax in file for neural network's optimizer");
             }
             String optimizerType = line;
@@ -89,7 +98,7 @@ public class NetworkSerializer implements Serializer {
             Optimizer optimizer = getOptimizer(optimizerType, line);
 
             line = reader.readLine().trim();
-            if (!line.matches("^\\d$")) {
+            if (!line.matches(LAYERS_PATTERN.pattern())) {
                 throw new IllegalArgumentException("Improper syntax in file for number of layers for neural network.");
             }
             int numLayers = Integer.parseInt(line);
@@ -120,8 +129,7 @@ public class NetworkSerializer implements Serializer {
     private Optimizer getOptimizer(String readOptimizerType, String currentLine) throws IllegalArgumentException {
         switch (readOptimizerType) {
             case "Adam:": {
-                Pattern p = Pattern.compile("^([0-9]*\\.?[0-9]+),([0-9]*\\.?[0-9]+),([0-9]*\\.?[0-9]+),[0-9]+$");
-                Matcher m = p.matcher(currentLine);
+                Matcher m = ADAM_DETAILS.matcher(currentLine);
                 if (m.matches()) {
                     float B1 = Float.parseFloat(m.group(1));
                     float B2 = Float.parseFloat(m.group(2));
@@ -132,8 +140,7 @@ public class NetworkSerializer implements Serializer {
                 }
             }
             case "RMSProp:": {
-                Pattern p = Pattern.compile("^([0-9]*\\.?[0-9]+),[0-9]+$");
-                Matcher m = p.matcher(currentLine);
+                Matcher m = RMSPROP_DETAILS.matcher(currentLine);
                 if (m.matches()) {
                     float decay = Float.parseFloat(m.group(1));
                     return new RMSProp(decay);
@@ -142,8 +149,7 @@ public class NetworkSerializer implements Serializer {
                 }
             }
             case "SGD": {
-                Pattern p = Pattern.compile("^([0-9]*\\.?[0-9]+|NaN)$");
-                Matcher m = p.matcher(currentLine);
+                Matcher m = SGD_DETAILS.matcher(currentLine);
                 if (m.matches()) {
                     float momentum = Float.parseFloat(m.group(1));
                     return new SGD(momentum);
@@ -197,7 +203,7 @@ public class NetworkSerializer implements Serializer {
 
         for (int i = 0; i < numLayers; i++) {
             String line = reader.readLine().trim().replace(" ", "");
-            if (!line.matches("^\\d,\\d$")) {
+            if (!line.matches(INPUTS_NEURONS.pattern())) {
                 throw new IllegalArgumentException("Improper syntax in file for #inputs, #neurons for layer " + (i + 1) + ".");
             }
             // 0th index is inputs, 1st index is # neurons
