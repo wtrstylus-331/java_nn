@@ -14,13 +14,13 @@ public class NetworkSerializer implements Serializer {
     private static final Pattern LEARNING_PATTERN = Pattern.compile("^([0-9]*\\.?[0-9]+)$");
     private static final Pattern LOSS_PATTERN = Pattern.compile("^[A-Z]{3,4}Loss$");
     private static final Pattern OPTIMIZER_PATTERN = Pattern.compile("^(SGD|RMSProp|Adam):$");
-    private static final Pattern LAYERS_PATTERN = Pattern.compile("^\\d$");
+    private static final Pattern LAYERS_PATTERN = Pattern.compile("^\\d+$");
 
     private static final Pattern ADAM_DETAILS = Pattern.compile("^([0-9]*\\.?[0-9]+),([0-9]*\\.?[0-9]+),([0-9]*\\.?[0-9]+),[0-9]+$");
     private static final Pattern RMSPROP_DETAILS = Pattern.compile("^([0-9]*\\.?[0-9]+),[0-9]+$");
     private static final Pattern SGD_DETAILS = Pattern.compile("^([0-9]*\\.?[0-9]+|NaN)$");
 
-    private static final Pattern INPUTS_NEURONS = Pattern.compile("^\\d,\\d$");
+    private static final Pattern INPUTS_NEURONS = Pattern.compile("^\\d+,\\d+$");
 
     @Override
     public void saveToFile(NeuralNetwork network, String fileName) {
@@ -148,7 +148,7 @@ public class NetworkSerializer implements Serializer {
                     throw new IllegalArgumentException("Improper syntax in file for RMSProp optimizer details.");
                 }
             }
-            case "SGD": {
+            case "SGD:": {
                 Matcher m = SGD_DETAILS.matcher(currentLine);
                 if (m.matches()) {
                     float momentum = Float.parseFloat(m.group(1));
